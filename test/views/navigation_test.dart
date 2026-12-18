@@ -74,8 +74,7 @@ void main() {
     for (final mode in NavigationItemMode.values) {
       expect(
         labelsFor(mode).contains(PageLabel.usage),
-        mode == NavigationItemMode.mobile ||
-            mode == NavigationItemMode.desktop,
+        mode == NavigationItemMode.mobile || mode == NavigationItemMode.desktop,
         reason: 'recording, $mode',
       );
       expect(
