@@ -283,10 +283,7 @@ class _NetworkTag extends StatelessWidget {
       null => colorScheme.onSurfaceVariant,
     };
     return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: color.opacity15,
-        shape: AppShape.full,
-      ),
+      decoration: ShapeDecoration(color: color.opacity15, shape: AppShape.full),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         child: Text(
