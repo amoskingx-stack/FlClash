@@ -25,8 +25,17 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev
+
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Skip the Core build hook
+        run: |
+          yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
 
       - name: Update site palette golden
         run: flutter test --update-goldens test/tool/site_palette_test.dart
