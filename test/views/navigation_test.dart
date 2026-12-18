@@ -74,7 +74,8 @@ void main() {
     for (final mode in NavigationItemMode.values) {
       expect(
         labelsFor(mode).contains(PageLabel.usage),
-        mode == NavigationItemMode.desktop || mode == NavigationItemMode.more,
+        mode == NavigationItemMode.mobile ||
+            mode == NavigationItemMode.desktop,
         reason: 'recording, $mode',
       );
       expect(
@@ -91,6 +92,7 @@ void main() {
       PageLabel.dashboard,
       PageLabel.proxies,
       PageLabel.profiles,
+      PageLabel.usage,
       PageLabel.tools,
     ]);
     expect(
@@ -103,6 +105,7 @@ void main() {
       PageLabel.requests,
       PageLabel.proxies,
       PageLabel.profiles,
+      PageLabel.usage,
       PageLabel.tools,
     ]);
     expect(

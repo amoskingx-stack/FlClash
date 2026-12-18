@@ -106,7 +106,7 @@ void main() {
   test('Android installs and labels the launcher as the app', () {
     expect(
       _read('android/common/src/main/res/values/strings.xml'),
-      contains('<string name="app_name">$appName</string>'),
+      contains('<string name="app_name">VELA</string>'),
     );
     expect(
       _read('android/app/build.gradle.kts'),

@@ -214,13 +214,15 @@ void main() {
       ]);
     });
 
-    test('the usage of today is a card of its own, added only by hand', () {
-      for (final defaults in [
+    test('the usage of today is a card of its own, a phone default', () {
+      expect(
         defaultDashboardWidgets,
+        isNot(contains(DashboardWidget.usageToday)),
+      );
+      expect(
         androidDefaultDashboardWidgets,
-      ]) {
-        expect(defaults, isNot(contains(DashboardWidget.usageToday)));
-      }
+        contains(DashboardWidget.usageToday),
+      );
       final restored = AppSettingProps.fromJson({
         'dashboardWidgets': ['currentOutbound', 'usageToday'],
       });
@@ -1173,14 +1175,14 @@ void main() {
       const props = ThemeProps();
       expect(props.primaryColor, null);
       expect(props.primaryColors, defaultPrimaryColors);
-      expect(props.themeMode, ThemeMode.system);
+      expect(props.themeMode, ThemeMode.dark);
       expect(props.pureBlack, false);
       expect(props.textScale.scale, 1.0);
     });
 
     test('safeFromJson returns default on null', () {
       final result = ThemeProps.safeFromJson(null);
-      expect(result.themeMode, ThemeMode.system);
+      expect(result.themeMode, ThemeMode.dark);
     });
 
     test('round-trip with custom values', () {
@@ -1221,7 +1223,7 @@ void main() {
       LiquidGlassMode modeOf(Object? value) =>
           ThemeProps.fromJson({'liquidGlass': value}).liquidGlass;
 
-      expect(modeOf(null), LiquidGlassMode.none);
+      expect(modeOf(null), LiquidGlassMode.standard);
       expect(modeOf(true), LiquidGlassMode.standard);
       expect(modeOf(false), LiquidGlassMode.none);
       for (final mode in LiquidGlassMode.values) {
