@@ -709,8 +709,8 @@ void main() {
     }
   });
 
-  test('usage leaves the desktop sidebar for the tools list while traffic '
-      'statistics are off', () {
+  test('usage sits in the bars while traffic statistics record, and leaves '
+      'for the tools list while they are off', () {
     final subscription = container.listen(
       currentNavigationItemsStateProvider,
       (_, _) {},
@@ -746,8 +746,8 @@ void main() {
       container
           .read(viewSizeProvider.notifier)
           .update((_) => Size(maxMobileWidth.toDouble(), 800));
-      expect(bar(), isNot(contains(PageLabel.usage)), reason: reason);
-      expect(tools(), contains(PageLabel.usage), reason: reason);
+      expect(bar().contains(PageLabel.usage), recording, reason: reason);
+      expect(tools().contains(PageLabel.usage), !recording, reason: reason);
     }
   });
 
