@@ -184,7 +184,7 @@ const proxiesListStoreKey = PageStorageKey<String>('proxies_list');
 const toolsStoreKey = PageStorageKey<String>('tools');
 const profilesStoreKey = PageStorageKey<String>('profiles');
 
-const defaultPrimaryColor = 0xFFF44847;
+const defaultPrimaryColor = 0xFF2E7CF6;
 
 const maxLogsLength = 1024;
 const maxRequestsLength = 2000;
@@ -194,9 +194,8 @@ const pausedMaxDnsQueriesLength = maxDnsQueriesLength * 2;
 
 const trafficSampleLength = 30;
 
-// The app's own red, then iOS 27's system colors but the deeper blue of
-// earlier iOS, in the order of the macOS accent colors, without the system red
-// that looks the same as the app's.
+// VELA's deep blue first, then iOS 27's system colors but the deeper blue of
+// earlier iOS, in the order of the macOS accent colors.
 const defaultPrimaryColors = [
   defaultPrimaryColor,
   0xFF007AFF,

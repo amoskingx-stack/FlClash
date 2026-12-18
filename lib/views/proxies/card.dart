@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/ip_quality/labels.dart';
 import 'package:fl_clash/models/custom_proxy_names.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -145,13 +146,23 @@ class ProxyCard extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           color: context.colorScheme.onSurface.opacity80,
         );
+    final networkTag = _NetworkTag(groupName: groupName, proxy: proxy);
     final details = isLoose
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 height: measure.textHeight(AppTextStyle.footnote),
-                child: _ProxyDesc(proxy: proxy, style: typeStyle),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: _ProxyDesc(proxy: proxy, style: typeStyle),
+                    ),
+                    const SizedBox(width: 6),
+                    networkTag,
+                  ],
+                ),
               ),
               const SizedBox(height: 6),
               delayText,
@@ -169,6 +180,8 @@ class ProxyCard extends ConsumerWidget {
                     text: Text(proxy.type, maxLines: 1, style: typeStyle),
                   ),
                 ),
+                networkTag,
+                const SizedBox(width: 6),
                 delayText,
               ],
             ),
@@ -227,6 +240,63 @@ class ProxyCard extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// A node's network kind, read off its group and node names: subscriptions
+/// carry no per-node label, so an unmatched node stays unmarked rather than
+/// guessed. The live exit's real kind comes from the IP quality probe.
+IpType? _networkKindOf(String groupName, String proxyName) {
+  final text = '$groupName $proxyName'.toLowerCase();
+  bool has(List<String> keywords) => keywords.any(text.contains);
+  if (has(['家宽', '住宅', '宽带', 'residential', 'broadband', 'isp'])) {
+    return IpType.residential;
+  }
+  if (has(['移动', 'mobile', 'cellular', 'lte', '5g', '4g'])) {
+    return IpType.mobile;
+  }
+  if (has(['商业', '企业', 'business', 'corp'])) {
+    return IpType.business;
+  }
+  if (has(['机房', 'hosting', 'idc', 'datacenter', 'data center', 'vps'])) {
+    return IpType.hosting;
+  }
+  return null;
+}
+
+class _NetworkTag extends StatelessWidget {
+  const _NetworkTag({required this.groupName, required this.proxy});
+
+  final String groupName;
+  final Proxy proxy;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final kind = _networkKindOf(groupName, proxy.name);
+    final label = kind?.shortLabel(context) ?? '未标注';
+    final color = switch (kind) {
+      IpType.residential => colorScheme.success,
+      IpType.hosting => colorScheme.primary,
+      IpType.mobile || IpType.business => colorScheme.warning,
+      null => colorScheme.onSurfaceVariant,
+    };
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: color.opacity15,
+        shape: AppShape.full,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: AppTextStyle.caption2
+              .of(context, emphasized: true)
+              .copyWith(color: color),
+        ),
+      ),
     );
   }
 }

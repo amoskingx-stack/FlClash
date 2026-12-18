@@ -64,7 +64,11 @@ class Navigation implements NavigationPort {
         label: PageLabel.usage,
         builder: (_) => const UsageView(),
         modes: trafficStatistics
-            ? [NavigationItemMode.desktop, NavigationItemMode.more]
+            ? [
+                NavigationItemMode.mobile,
+                NavigationItemMode.desktop,
+                NavigationItemMode.more,
+              ]
             : [NavigationItemMode.more],
       ),
       NavigationItem(

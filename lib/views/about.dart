@@ -254,6 +254,13 @@ class _AboutHero extends StatelessWidget {
             appName,
             style: AppTextStyle.title2.of(context, emphasized: true),
           ),
+          const SizedBox(height: 4),
+          Text(
+            'PRIVATE NETWORK · 自由穿行',
+            style: AppTextStyle.footnote
+                .of(context)
+                .copyWith(color: colorScheme.onSurfaceVariant),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
