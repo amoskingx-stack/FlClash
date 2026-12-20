@@ -82,20 +82,28 @@ class VelaHeroStatusLine extends ConsumerWidget {
                 : null,
           ),
         ),
-        Text(
-          label,
-          maxLines: 1,
-          style: AppTextStyle.title3.of(context, emphasized: true),
-        ),
-        if (running)
-          Text(
-            getTimeText(runTime),
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: label,
+                  style: AppTextStyle.title3.of(context, emphasized: true),
+                ),
+                if (running)
+                  TextSpan(
+                    text: '  ${getTimeText(runTime)}',
+                    style: AppTextStyle.subheadline
+                        .of(context)
+                        .toTabular
+                        .copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+              ],
+            ),
             maxLines: 1,
-            style: AppTextStyle.subheadline
-                .of(context)
-                .toTabular
-                .copyWith(color: colorScheme.onSurfaceVariant),
+            overflow: TextOverflow.ellipsis,
           ),
+        ),
       ],
     );
   }
@@ -150,24 +158,29 @@ class VelaStatusHeroCard extends ConsumerWidget {
               Expanded(
                 child: _NodeName(group: group, leaf: leaf),
               ),
-              _SpeedFigure(
-                glyph: AppGlyphs.arrowDown,
-                label: context.appLocalizations.download,
-                speed: latest.down,
-                color: context.colorScheme.primary,
-              ),
-              _SpeedFigure(
-                glyph: AppGlyphs.arrowUp,
-                label: context.appLocalizations.upload,
-                speed: latest.up,
-                color: context.colorScheme.onSurfaceVariant,
-              ),
             ],
           ),
           const SizedBox(height: 14),
           Row(
+            spacing: 12,
             children: [
               Expanded(child: _DelayMetric(delay: delay)),
+              Expanded(
+                child: _SpeedFigure(
+                  glyph: AppGlyphs.arrowDown,
+                  label: context.appLocalizations.download,
+                  speed: latest.down,
+                  color: context.colorScheme.primary,
+                ),
+              ),
+              Expanded(
+                child: _SpeedFigure(
+                  glyph: AppGlyphs.arrowUp,
+                  label: context.appLocalizations.upload,
+                  speed: latest.up,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
               Expanded(
                 child: _Metric(
                   glyph: AppGlyphs.dataUsage,
@@ -270,14 +283,14 @@ class _SpeedFigure extends StatelessWidget {
   Widget build(BuildContext context) {
     final show = speed.traffic;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text.rich(
           TextSpan(
             children: [
               TextSpan(
                 text: show.value,
-                style: DashboardText.figure(context, AppTextStyle.title1),
+                style: DashboardText.figure(context, AppTextStyle.title2),
               ),
               TextSpan(
                 text: ' ${show.unit}/s',
@@ -286,17 +299,10 @@ class _SpeedFigure extends StatelessWidget {
             ],
           ),
           maxLines: 1,
-          overflow: TextOverflow.clip,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 2),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 3,
-          children: [
-            GlyphIcon(glyph, size: 13, color: color),
-            Text(label, maxLines: 1, style: DashboardText.label(context)),
-          ],
-        ),
+        _FigureLabel(glyph: glyph, label: label, color: color),
       ],
     );
   }
@@ -339,20 +345,52 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      spacing: 6,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GlyphIcon(glyph, size: 16, color: context.colorScheme.onSurfaceVariant),
-        Text(label, maxLines: 1, style: DashboardText.label(context)),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: DashboardText.figure(
+            context,
+            AppTextStyle.title2,
+          ).copyWith(color: valueColor),
+        ),
+        const SizedBox(height: 2),
+        _FigureLabel(
+          glyph: glyph,
+          label: label,
+          color: context.colorScheme.onSurfaceVariant,
+        ),
+      ],
+    );
+  }
+}
+
+class _FigureLabel extends StatelessWidget {
+  const _FigureLabel({
+    required this.glyph,
+    required this.label,
+    required this.color,
+  });
+
+  final Glyph glyph;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 3,
+      children: [
+        GlyphIcon(glyph, size: 13, color: color),
         Flexible(
           child: Text(
-            value,
+            label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.subheadline
-                .of(context, emphasized: true)
-                .toTabular
-                .copyWith(color: valueColor),
+            style: DashboardText.label(context),
           ),
         ),
       ],

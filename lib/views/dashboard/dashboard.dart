@@ -472,9 +472,9 @@ class _MobileDashboard extends ConsumerWidget {
     );
     final top = context.contentTopPadding;
     final bottom = 16 + context.bottomInset;
-    // The hero header is the Android home's face; an edit returns to the
-    // plain card flow, where every card manages itself.
-    final hero = platform == SupportPlatform.Android && !editing;
+    // The hero header is the Android home's face. It stays through an edit
+    // so the cards below hold their places while badges come and go.
+    final hero = platform == SupportPlatform.Android;
     return CustomScrollView(
       controller: controller,
       slivers: [
@@ -485,7 +485,7 @@ class _MobileDashboard extends ConsumerWidget {
               return SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.only(top: top),
-                  child: _VelaHeroHeader(side: side),
+                  child: _OnScreen(child: _VelaHeroHeader(side: side)),
                 ),
               );
             },

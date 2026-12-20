@@ -124,8 +124,8 @@ void main() {
       const Column(children: [VelaHeroStatusLine(), VelaStatusHeroCard()]),
     );
 
-    expect(find.text('已连接'), findsOneWidget);
-    expect(find.text('00:12:36'), findsOneWidget);
+    expect(find.textContaining('已连接'), findsOneWidget);
+    expect(find.textContaining('00:12:36'), findsOneWidget);
     expect(find.textContaining('JP-01'), findsOneWidget);
     expect(find.textContaining('家宽线路'), findsOneWidget);
     expect(find.text('住宅'), findsOneWidget);
