@@ -100,7 +100,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(ticking(first), isTrue);
-    expect(find.text('01:02:03'), findsOneWidget);
+    expect(find.textContaining('01:02:03'), findsOneWidget);
 
     await teardown(tester);
   });

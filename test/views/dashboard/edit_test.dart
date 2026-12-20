@@ -159,6 +159,7 @@ void main() {
       const Size.square(DashboardEditBadge.size),
     );
 
+    await tester.ensureVisible(find.text('Memory info'));
     await tester.tap(
       find.descendant(
         of: addRow('Memory info'),
@@ -367,6 +368,7 @@ void main() {
     final first = tester.widget<DashboardEditRow>(rows.at(0)).item;
     final second = tester.widget<DashboardEditRow>(rows.at(1)).item;
 
+    await tester.ensureVisible(rows.first);
     final place = tester.getCenter(rowOf(first));
     await tester.tap(rowOf(first));
     await tester.pump(const Duration(milliseconds: 16));
@@ -382,6 +384,7 @@ void main() {
     await settle(tester);
 
     expect(rowOf(first), findsNothing);
+    await tester.ensureVisible(rowOf(second));
     await tester.tap(rowOf(second));
     await tester.pump();
     expect(saved(), contains(second));
@@ -440,6 +443,7 @@ void main() {
     final first = tester.widget<DashboardEditRow>(rows.at(0)).item;
     final second = tester.widget<DashboardEditRow>(rows.at(1)).item;
 
+    await tester.ensureVisible(rows.first);
     await tester.tap(rows.first);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byTooltip('Done'));
@@ -447,6 +451,7 @@ void main() {
     await edit(tester);
 
     expect(rowOf(first), findsNothing);
+    await tester.ensureVisible(rowOf(second));
     await tester.tap(rowOf(second));
     await tester.pump();
     expect(saved(), contains(second));
@@ -695,6 +700,8 @@ void main() {
     await pumpEditor(tester);
     final speed = find.byType(NetworkSpeedCard);
     final card = find.byType(MemoryInfo);
+    await tester.ensureVisible(card);
+    await settle(tester);
     final before = top(tester, speed);
     final held = top(tester, card);
 
