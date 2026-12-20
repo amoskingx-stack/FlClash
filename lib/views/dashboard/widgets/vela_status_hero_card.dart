@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/ip_quality/labels.dart';
@@ -5,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -133,7 +136,7 @@ class VelaStatusHeroCard extends ConsumerWidget {
       trafficsProvider.select((state) => state.list.safeLast(const Traffic())),
     );
     final total = ref.watch(totalTrafficProvider);
-    return DashboardCard(
+    return _GlassCard(
       semanticLabel: context.appLocalizations.status,
       child: Column(
         children: [
@@ -191,6 +194,57 @@ class VelaStatusHeroCard extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The hero card's frosted glass: the card fill gone translucent over one
+/// backdrop blur, so the hero art's tail shows through it.
+class _GlassCard extends StatelessWidget {
+  const _GlassCard({required this.semanticLabel, required this.child});
+
+  final String semanticLabel;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final density = DashboardDensityScope.of(context);
+    final radius = dashboardCardRadius(density);
+    final dark = context.colorScheme.brightness == Brightness.dark;
+    final fill = DashboardColors.of(context).card.withValues(
+      alpha: dark ? 0.55 : 0.72,
+    );
+    final rim = (dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
+        .withValues(alpha: dark ? 0.16 : 0.08);
+    return Semantics(
+      container: true,
+      label: semanticLabel,
+      child: RepaintBoundary(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: AppShape.all(radius),
+            shadows: DashboardShadows.e1(context),
+          ),
+          child: ClipRSuperellipse(
+            borderRadius: BorderRadius.circular(radius),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: fill,
+                  shape: AppShape.all(radius).copyWith(
+                    side: BorderSide(color: rim),
+                  ),
+                ),
+                child: Padding(
+                  padding: dashboardCardPadding(density),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
