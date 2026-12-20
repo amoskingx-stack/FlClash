@@ -159,7 +159,8 @@ void main() {
       const Size.square(DashboardEditBadge.size),
     );
 
-    await tester.scrollUntilVisible(find.text('Memory info'), 200);
+    positionOf(tester).jumpTo(positionOf(tester).maxScrollExtent);
+    await tester.pump();
     await tester.tap(
       find.descendant(
         of: addRow('Memory info'),
@@ -451,7 +452,8 @@ void main() {
     await edit(tester);
 
     expect(rowOf(first), findsNothing);
-    await tester.scrollUntilVisible(rowOf(second), 200);
+    positionOf(tester).jumpTo(positionOf(tester).maxScrollExtent);
+    await tester.pump();
     await tester.tap(rowOf(second));
     await tester.pump();
     expect(saved(), contains(second));
