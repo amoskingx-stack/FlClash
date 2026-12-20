@@ -18,6 +18,9 @@ import 'slot_sheet.dart';
 import 'status_settings.dart';
 import 'style.dart';
 import 'widget_registry.dart';
+import 'widgets/current_outbound_toggle.dart';
+import 'widgets/vela_hero_background.dart';
+import 'widgets/vela_status_hero_card.dart';
 import 'widgets/widgets.dart';
 
 const _maxColumnWidth = 440.0;
@@ -469,45 +472,163 @@ class _MobileDashboard extends ConsumerWidget {
     );
     final top = context.contentTopPadding;
     final bottom = 16 + context.bottomInset;
+    // The hero header is the Android home's face; an edit returns to the
+    // plain card flow, where every card manages itself.
+    final hero = platform == SupportPlatform.Android && !editing;
     return CustomScrollView(
       controller: controller,
       slivers: [
+        if (hero)
+          SliverLayoutBuilder(
+            builder: (context, constraints) {
+              final side = dashboardMobileSideOf(constraints.crossAxisExtent);
+              return SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(top: top),
+                  child: _VelaHeroHeader(side: side),
+                ),
+              );
+            },
+          ),
         SliverLayoutBuilder(
           builder: (context, constraints) {
             final side = dashboardMobileSideOf(constraints.crossAxisExtent);
             return SliverPadding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 side,
-                top,
+                hero ? gap : top,
                 side,
                 bottom,
               ).subtract(DashboardEditBadge.room),
               // A lazy list estimates the cards it has not laid out from the
               // ones it has; cards this uneven move the scroll end as it goes.
               sliver: SliverToBoxAdapter(
-                child: DashboardFlow(
-                  platform: platform,
-                  widgets: [
-                    for (final widget in saved)
-                      if (widget.platforms.contains(platform)) widget,
-                  ],
-                  twoColumns: false,
-                  gap: gap,
-                  editing: editing,
-                  revealPadding: EdgeInsets.only(top: top, bottom: bottom),
-                  cardBuilder: (widget, {required editing}) {
-                    final card = RepaintBoundary(
-                      key: cardKeyOf(widget),
-                      child: widget.card,
-                    );
-                    return editing ? card : _OnScreen(child: card);
-                  },
-                  onDone: onDone,
+                child: VelaHeroScope(
+                  active: hero,
+                  child: DashboardFlow(
+                    platform: platform,
+                    widgets: [
+                      for (final widget in saved)
+                        if (widget.platforms.contains(platform)) widget,
+                    ],
+                    twoColumns: false,
+                    gap: gap,
+                    editing: editing,
+                    revealPadding: EdgeInsets.only(top: top, bottom: bottom),
+                    cardBuilder: (widget, {required editing}) {
+                      final card = RepaintBoundary(
+                        key: cardKeyOf(widget),
+                        child: widget.card,
+                      );
+                      return editing ? card : _OnScreen(child: card);
+                    },
+                    onDone: onDone,
+                  ),
                 ),
               ),
             );
           },
         ),
+      ],
+    );
+  }
+}
+
+/// The Android home's header: the hero art, the start button straddling its
+/// foot, the connection state, and the status card.
+class _VelaHeroHeader extends ConsumerWidget {
+  const _VelaHeroHeader({required this.side});
+
+  final double side;
+
+  static const _buttonSize = 124.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final running = ref.watch(isStartProvider);
+    final suspended = running && ref.watch(servicePausedProvider);
+    final animate =
+        ref.watch(androidServiceViewProvider.select((s) => s.animation)) ??
+        running;
+    final imageHeight = math.min(
+      500.0,
+      math.max(340.0, MediaQuery.sizeOf(context).height * 0.5),
+    );
+    return Column(
+      children: [
+        SizedBox(
+          height: imageHeight + _buttonSize / 2,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Positioned.fill(
+                bottom: _buttonSize / 2,
+                child: RepaintBoundary(child: VelaHeroBackground()),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: RepaintBoundary(
+                    child: _HeroPowerButton(
+                      size: _buttonSize,
+                      running: animate,
+                      suspended: suspended,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const VelaHeroStatusLine(),
+        const SizedBox(height: 16),
+        Padding(
+          padding: EdgeInsetsDirectional.symmetric(horizontal: side),
+          child: const VelaStatusHeroCard(),
+        ),
+      ],
+    );
+  }
+}
+
+/// The hero start button over its glow, so it reads as the screen's one
+/// action against the art.
+class _HeroPowerButton extends StatelessWidget {
+  const _HeroPowerButton({
+    required this.size,
+    required this.running,
+    required this.suspended,
+  });
+
+  final double size;
+  final bool running;
+  final bool suspended;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = context.colorScheme.primary;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: size * 1.3,
+          height: size * 1.3,
+          decoration: ShapeDecoration(
+            color: primary.withValues(alpha: running ? 0.16 : 0.08),
+            shape: AppShape.circle,
+            shadows: [
+              BoxShadow(
+                color: primary.withValues(alpha: running ? 0.45 : 0.25),
+                blurRadius: 36,
+                spreadRadius: 4,
+              ),
+            ],
+          ),
+        ),
+        BloomStartToggle(size: size, running: running, suspended: suspended),
       ],
     );
   }

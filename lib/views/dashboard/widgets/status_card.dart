@@ -14,6 +14,7 @@ import 'run_status.dart';
 import 'status_backdrop.dart';
 import 'status_metrics.dart';
 import 'su_access_glow.dart';
+import 'vela_hero_background.dart';
 
 typedef _Button = ({double size, double slot, double end});
 
@@ -112,26 +113,27 @@ class StatusCard extends ConsumerWidget {
                       suspended: suspended,
                     ),
             ),
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: button.end),
-              child: SizedBox(
-                width: button.slot,
-                child: Center(
-                  child: switch (style) {
-                    StatusCardStyle.classic => OutboundStartToggle(
-                      size: button.size,
-                      running: animate,
-                      suspended: suspended,
-                    ),
-                    StatusCardStyle.bloom => BloomStartToggle(
-                      size: button.size,
-                      running: animate,
-                      suspended: suspended,
-                    ),
-                  },
+            if (!VelaHeroScope.of(context))
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: button.end),
+                child: SizedBox(
+                  width: button.slot,
+                  child: Center(
+                    child: switch (style) {
+                      StatusCardStyle.classic => OutboundStartToggle(
+                        size: button.size,
+                        running: animate,
+                        suspended: suspended,
+                      ),
+                      StatusCardStyle.bloom => BloomStartToggle(
+                        size: button.size,
+                        running: animate,
+                        suspended: suspended,
+                      ),
+                    },
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ],
