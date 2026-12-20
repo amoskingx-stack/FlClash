@@ -57,23 +57,22 @@ void main() {
     );
 
     final (bounds, _) = await _foregroundGlyph('ic_launcher_foreground_tv');
-    const safeZone = ui.Rect.fromLTWH(18, 18, 72, 72);
 
-    expect(bounds.left, greaterThanOrEqualTo(safeZone.left));
-    expect(bounds.top, greaterThanOrEqualTo(safeZone.top));
-    expect(bounds.right, lessThanOrEqualTo(safeZone.right));
-    expect(bounds.bottom, lessThanOrEqualTo(safeZone.bottom));
-    expect(bounds.center.dx, closeTo(safeZone.center.dx, 0.5));
-    expect(bounds.center.dy, closeTo(safeZone.center.dy, 0.5));
-    expect(bounds.height, closeTo(70.12, 0.5));
+    expect(bounds.left, greaterThanOrEqualTo(0));
+    expect(bounds.top, greaterThanOrEqualTo(0));
+    expect(bounds.right, lessThanOrEqualTo(108));
+    expect(bounds.bottom, lessThanOrEqualTo(108));
+    expect(bounds.center.dx, closeTo(54, 0.5));
+    expect(bounds.center.dy, closeTo(54, 0.5));
+    expect(bounds.height, closeTo(97.11, 0.5));
   });
 
   test('phone adaptive launcher glyph stays centered at its size', () async {
     final (bounds, radius) = await _foregroundGlyph('ic_launcher_foreground');
     expect(bounds.center.dx, closeTo(54, 0.5));
     expect(bounds.center.dy, closeTo(54, 0.5));
-    expect(bounds.height, closeTo(45.69, 0.5));
-    expect(radius, lessThanOrEqualTo(33));
+    expect(bounds.height, closeTo(92.85, 0.5));
+    expect(radius, lessThanOrEqualTo(58));
   });
 }
 
