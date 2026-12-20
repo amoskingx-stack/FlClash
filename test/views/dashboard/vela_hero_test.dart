@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/current_outbound_toggle.dart';
 import 'package:fl_clash/views/dashboard/widgets/status_card.dart';
@@ -143,6 +144,61 @@ void main() {
     expect(find.text('已断开'), findsOneWidget);
     expect(find.textContaining('DIRECT'), findsOneWidget);
     expect(find.text('—'), findsOneWidget);
+  });
+
+  testWidgets('the android home runs the hero to the top with no app bar', (
+    tester,
+  ) async {
+    container = containerWith();
+    const size = Size(412, 915);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    container.read(viewSizeProvider.notifier).value = size;
+    globalState.container = container;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          child: DashboardView(platform: SupportPlatform.Android),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final art = tester.getRect(find.byType(VelaHeroBackground));
+    expect(art.top, 0);
+    expect(find.text('Dashboard'), findsNothing);
+    expect(find.text('VELA'), findsOneWidget);
+    final button = tester.getCenter(find.byType(BloomStartToggle));
+    expect(
+      button.dy,
+      inInclusiveRange(size.height * 0.55, size.height * 0.65),
+    );
+    final card = tester.getRect(find.byType(VelaStatusHeroCard));
+    expect(card.top, lessThan(art.bottom));
+    expect(
+      find.descendant(
+        of: find.byType(VelaStatusHeroCard),
+        matching: find.byType(BackdropFilter),
+      ),
+      findsOneWidget,
+    );
+    final edit = tester.getRect(find.byTooltip('Edit'));
+    expect(edit.top, 8);
+    expect(edit.right, size.width - 16);
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byTooltip('Done'), findsOneWidget);
+    await tester.tap(find.byTooltip('Done'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byTooltip('Edit'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('status card leaves its start button to the hero header', (

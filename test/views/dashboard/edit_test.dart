@@ -751,7 +751,7 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets('editing leaves done as the only way out in the bar', (
+  testWidgets('editing leaves done as the only way out on the hero', (
     tester,
   ) async {
     await pumpEditor(tester);
