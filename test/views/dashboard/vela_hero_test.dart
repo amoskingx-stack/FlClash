@@ -172,10 +172,7 @@ void main() {
     expect(find.text('Dashboard'), findsNothing);
     expect(find.text('VELA'), findsOneWidget);
     final button = tester.getCenter(find.byType(BloomStartToggle));
-    expect(
-      button.dy,
-      inInclusiveRange(size.height * 0.55, size.height * 0.65),
-    );
+    expect(button.dy, inInclusiveRange(size.height * 0.55, size.height * 0.65));
     final card = tester.getRect(find.byType(VelaStatusHeroCard));
     expect(card.top, lessThan(art.bottom));
     expect(

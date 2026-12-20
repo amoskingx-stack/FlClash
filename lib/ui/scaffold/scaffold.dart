@@ -692,9 +692,7 @@ class ScaffoldState extends State<Scaffold>
     final header = widget.header;
     final docked = form.dockedSearch;
     return PrismScaffold(
-      bar: widget.hideBar
-          ? const _HiddenBar()
-          : _buildAppBar(backAction, form),
+      bar: widget.hideBar ? const _HiddenBar() : _buildAppBar(backAction, form),
       body: SortModeScope(sorting: _sorting, child: widget.body),
       headerListenable: keywords,
       headerBuilder: header != null

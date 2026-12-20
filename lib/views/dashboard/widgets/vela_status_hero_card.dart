@@ -212,9 +212,9 @@ class _GlassCard extends StatelessWidget {
     final density = DashboardDensityScope.of(context);
     final radius = dashboardCardRadius(density);
     final dark = context.colorScheme.brightness == Brightness.dark;
-    final fill = DashboardColors.of(context).card.withValues(
-      alpha: dark ? 0.55 : 0.72,
-    );
+    final fill = DashboardColors.of(
+      context,
+    ).card.withValues(alpha: dark ? 0.55 : 0.72);
     final rim = (dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
         .withValues(alpha: dark ? 0.16 : 0.08);
     return Semantics(
@@ -233,9 +233,9 @@ class _GlassCard extends StatelessWidget {
               child: DecoratedBox(
                 decoration: ShapeDecoration(
                   color: fill,
-                  shape: AppShape.all(radius).copyWith(
-                    side: BorderSide(color: rim),
-                  ),
+                  shape: AppShape.all(
+                    radius,
+                  ).copyWith(side: BorderSide(color: rim)),
                 ),
                 child: Padding(
                   padding: dashboardCardPadding(density),

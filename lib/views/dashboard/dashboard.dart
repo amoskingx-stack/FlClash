@@ -598,9 +598,7 @@ class _MobileDashboard extends ConsumerWidget {
     return SystemUiOverlayStyle(
       statusBarColor: const Color(0x00000000),
       statusBarBrightness: lightGround ? Brightness.light : Brightness.dark,
-      statusBarIconBrightness: lightGround
-          ? Brightness.dark
-          : Brightness.light,
+      statusBarIconBrightness: lightGround ? Brightness.dark : Brightness.light,
     );
   }
 }
