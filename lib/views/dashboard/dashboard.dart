@@ -8,6 +8,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'edit.dart';
@@ -93,31 +94,36 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final editing = _editing != null;
     final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
     final appLocalizations = context.appLocalizations;
-    return Scaffold(
-      backgroundColor: DashboardColors.of(context).page,
-      title: appLocalizations.dashboard,
-      statusActions: [if (!editing) const LiveStatusButton()],
-      confirmationAction: editing
-          ? IconButtonData(
-              glyph: AppGlyphs.check,
-              tooltip: appLocalizations.done,
-              onPressed: () => _edit(null),
-            )
-          : null,
-      iconActions: [
-        if (!editing)
-          IconButtonData(
-            glyph: AppGlyphs.edit,
-            tooltip: appLocalizations.edit,
-            onPressed: () => _edit(layout),
-          ),
-      ],
-      // The providers learn a resize a frame late, too late for the cards.
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final room = constraints.biggest / scale;
-          final shown = _Layout.of(room);
-          return DashboardDensityScope(
+    // The providers learn a resize a frame late, too late for the cards.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final room = constraints.biggest / scale;
+        final shown = _Layout.of(room);
+        // The Android phone home is the hero screen: no app bar, and the
+        // bar's actions ride on the hero instead.
+        final hero =
+            platform == SupportPlatform.Android && shown == _Layout.phone;
+        return Scaffold(
+          backgroundColor: DashboardColors.of(context).page,
+          title: appLocalizations.dashboard,
+          hideBar: hero,
+          statusActions: [if (!hero && !editing) const LiveStatusButton()],
+          confirmationAction: !hero && editing
+              ? IconButtonData(
+                  glyph: AppGlyphs.check,
+                  tooltip: appLocalizations.done,
+                  onPressed: () => _edit(null),
+                )
+              : null,
+          iconActions: [
+            if (!hero && !editing)
+              IconButtonData(
+                glyph: AppGlyphs.edit,
+                tooltip: appLocalizations.edit,
+                onPressed: () => _edit(layout),
+              ),
+          ],
+          body: DashboardDensityScope(
             density: DashboardDensity.of(room),
             scale: scale,
             child: switch (shown) {
@@ -127,6 +133,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 gap: gap,
                 editing: _editing == shown,
                 cardKeyOf: _cardKeyOf,
+                onEdit: () => _edit(shown),
                 onDone: () => _edit(null),
               ),
               _Layout.flow => _FlowDashboard(
@@ -143,9 +150,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 onDone: () => _edit(null),
               ),
             },
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -455,6 +462,7 @@ class _MobileDashboard extends ConsumerWidget {
     required this.gap,
     required this.editing,
     required this.cardKeyOf,
+    required this.onEdit,
     required this.onDone,
   });
 
@@ -463,6 +471,7 @@ class _MobileDashboard extends ConsumerWidget {
   final double gap;
   final bool editing;
   final GlobalKey Function(DashboardWidget widget) cardKeyOf;
+  final VoidCallback onEdit;
   final VoidCallback onDone;
 
   @override
@@ -475,7 +484,9 @@ class _MobileDashboard extends ConsumerWidget {
     // The hero header is the Android home's face. It stays through an edit
     // so the cards below hold their places while badges come and go.
     final hero = platform == SupportPlatform.Android;
-    return CustomScrollView(
+    final statusBar = MediaQuery.paddingOf(context).top;
+    final imageHeight = _heroImageHeight(context);
+    final scroll = CustomScrollView(
       controller: controller,
       slivers: [
         if (hero)
@@ -483,9 +494,8 @@ class _MobileDashboard extends ConsumerWidget {
             builder: (context, constraints) {
               final side = dashboardMobileSideOf(constraints.crossAxisExtent);
               return SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.only(top: top),
-                  child: _OnScreen(child: _VelaHeroHeader(side: side)),
+                child: _OnScreen(
+                  child: _VelaHeroHeader(side: side, imageHeight: imageHeight),
                 ),
               );
             },
@@ -514,7 +524,10 @@ class _MobileDashboard extends ConsumerWidget {
                     twoColumns: false,
                     gap: gap,
                     editing: editing,
-                    revealPadding: EdgeInsets.only(top: top, bottom: bottom),
+                    revealPadding: EdgeInsets.only(
+                      top: hero ? statusBar + 56 : top,
+                      bottom: bottom,
+                    ),
                     cardBuilder: (widget, {required editing}) {
                       final card = RepaintBoundary(
                         key: cardKeyOf(widget),
@@ -531,17 +544,111 @@ class _MobileDashboard extends ConsumerWidget {
         ),
       ],
     );
+    if (!hero) {
+      return scroll;
+    }
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, child) {
+        final offset = controller.hasClients ? controller.offset : 0.0;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _overlayStyle(context, overArt: offset < imageHeight),
+          child: child!,
+        );
+      },
+      child: Stack(
+        children: [
+          scroll,
+          PositionedDirectional(
+            top: statusBar + 8,
+            end: 16,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                if (!editing) const LiveStatusButton(),
+                _HeroBarButton(
+                  editing: editing,
+                  onEdit: onEdit,
+                  onDone: onDone,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The hero art's share of the screen, held back on short screens so the
+  /// status card still lands above the dock.
+  double _heroImageHeight(BuildContext context) {
+    final viewport = MediaQuery.sizeOf(context).height;
+    final cap = math.max(320.0, viewport - context.bottomInset - 244);
+    return (viewport * 0.62).clamp(320.0, cap);
+  }
+
+  SystemUiOverlayStyle _overlayStyle(
+    BuildContext context, {
+    required bool overArt,
+  }) {
+    final luminance = DashboardColors.of(context).page.computeLuminance();
+    final lightGround =
+        !overArt && (luminance + 0.05) * (luminance + 0.05) > 0.15;
+    return SystemUiOverlayStyle(
+      statusBarColor: const Color(0x00000000),
+      statusBarBrightness: lightGround ? Brightness.light : Brightness.dark,
+      statusBarIconBrightness: lightGround
+          ? Brightness.dark
+          : Brightness.light,
+    );
+  }
+}
+
+/// The hero's edit toggle, standing where the app bar's stood: a frosted
+/// disc that reads over the art and over the page alike.
+class _HeroBarButton extends StatelessWidget {
+  const _HeroBarButton({
+    required this.editing,
+    required this.onEdit,
+    required this.onDone,
+  });
+
+  final bool editing;
+  final VoidCallback onEdit;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    return ElasticPress(
+      child: IconButton(
+        tooltip: editing ? appLocalizations.done : appLocalizations.edit,
+        style: ButtonStyle.from(
+          backgroundColor: const Color(0x47000000),
+          foregroundColor: const Color(0xFFFFFFFF),
+          shape: AppShape.circle,
+          minimumSize: const Size.square(40),
+          fixedSize: const Size.square(40),
+          tapTargetSize: TapTargetSize.shrinkWrap,
+        ),
+        onPressed: editing ? onDone : onEdit,
+        icon: GlyphIcon(editing ? AppGlyphs.check : AppGlyphs.edit, size: 20),
+      ),
+    );
   }
 }
 
 /// The Android home's header: the hero art, the start button straddling its
-/// foot, the connection state, and the status card.
+/// foot, the connection state, and the status card over the art's tail.
 class _VelaHeroHeader extends ConsumerWidget {
-  const _VelaHeroHeader({required this.side});
+  const _VelaHeroHeader({required this.side, required this.imageHeight});
 
   final double side;
+  final double imageHeight;
 
   static const _buttonSize = 124.0;
+  static const _artTail = 96.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -550,10 +657,6 @@ class _VelaHeroHeader extends ConsumerWidget {
     final animate =
         ref.watch(androidServiceViewProvider.select((s) => s.animation)) ??
         running;
-    final imageHeight = math.min(
-      500.0,
-      math.max(340.0, MediaQuery.sizeOf(context).height * 0.5),
-    );
     return Column(
       children: [
         SizedBox(
@@ -561,9 +664,12 @@ class _VelaHeroHeader extends ConsumerWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Positioned.fill(
-                bottom: _buttonSize / 2,
-                child: RepaintBoundary(child: VelaHeroBackground()),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: imageHeight + _buttonSize / 2 + _artTail,
+                child: const RepaintBoundary(child: VelaHeroBackground()),
               ),
               Positioned(
                 bottom: 0,

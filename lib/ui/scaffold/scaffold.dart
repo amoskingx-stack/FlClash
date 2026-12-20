@@ -81,6 +81,10 @@ class Scaffold extends StatefulWidget {
   final bool? resizeToAvoidBottomInset;
   final VoidCallback? backAction;
 
+  /// Drops the bar entirely, for a page whose body carries its own top
+  /// chrome; the body then runs to the top of the window.
+  final bool hideBar;
+
   /// Puts the toggle of the sort mode in the bar.
   final bool canSort;
 
@@ -108,6 +112,7 @@ class Scaffold extends StatefulWidget {
     this.header,
     this.resizeToAvoidBottomInset,
     this.canSort = false,
+    this.hideBar = false,
   });
 
   @override
@@ -687,7 +692,9 @@ class ScaffoldState extends State<Scaffold>
     final header = widget.header;
     final docked = form.dockedSearch;
     return PrismScaffold(
-      bar: _buildAppBar(backAction, form),
+      bar: widget.hideBar
+          ? const _HiddenBar()
+          : _buildAppBar(backAction, form),
       body: SortModeScope(sorting: _sorting, child: widget.body),
       headerListenable: keywords,
       headerBuilder: header != null
@@ -726,4 +733,14 @@ class ScaffoldState extends State<Scaffold>
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
     );
   }
+}
+
+class _HiddenBar extends StatelessWidget implements PreferredSizeWidget {
+  const _HiddenBar();
+
+  @override
+  Size get preferredSize => Size.zero;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

@@ -26,6 +26,7 @@ class VelaHeroBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final page = DashboardColors.of(context).page;
+    final top = MediaQuery.paddingOf(context).top;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -35,6 +36,16 @@ class VelaHeroBackground extends StatelessWidget {
           alignment: Alignment.topCenter,
           cacheWidth: 1080,
           errorBuilder: (_, _, _) => _HeroFallback(page: page),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x38000000), Color(0x00000000)],
+              stops: [0, 0.22],
+            ),
+          ),
         ),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -47,11 +58,15 @@ class VelaHeroBackground extends StatelessWidget {
                 page.withValues(alpha: 0.55),
                 page,
               ],
-              stops: const [0, 0.55, 0.82, 1],
+              stops: const [0, 0.68, 0.88, 1],
             ),
           ),
         ),
-        const PositionedDirectional(top: 18, start: 20, child: _Wordmark()),
+        PositionedDirectional(
+          top: top + 12,
+          start: 20,
+          child: const _Wordmark(),
+        ),
       ],
     );
   }
