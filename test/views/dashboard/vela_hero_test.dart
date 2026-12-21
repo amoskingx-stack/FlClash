@@ -183,7 +183,9 @@ void main() {
       findsOneWidget,
     );
     final edit = tester.getRect(find.byTooltip('Edit'));
-    expect(edit.top, 8);
+    // The overlay row stands 8 dp below the status bar and centres the
+    // 40 dp button beside the taller live-status pill.
+    expect(edit.top, 12);
     expect(edit.right, size.width - 16);
 
     await tester.tap(find.byTooltip('Edit'));

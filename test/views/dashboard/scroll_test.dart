@@ -91,6 +91,11 @@ void main() {
     position.jumpTo(position.maxScrollExtent);
     await tester.pump();
     await tester.pump();
+    // The taller hero header settles the scroll end a frame later, so
+    // jump once more to land on the true end.
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pump();
+    await tester.pump();
     expect(ticking(first), isFalse);
     expect(ticking(last), isTrue);
 

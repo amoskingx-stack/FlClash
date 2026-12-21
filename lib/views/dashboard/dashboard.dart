@@ -675,7 +675,7 @@ class _VelaHeroHeader extends ConsumerWidget {
                 right: 0,
                 child: Center(
                   child: RepaintBoundary(
-                    child: _HeroPowerButton(
+                    child: VelaHeroPowerButton(
                       size: _buttonSize,
                       running: animate,
                       suspended: suspended,
@@ -693,46 +693,6 @@ class _VelaHeroHeader extends ConsumerWidget {
           padding: EdgeInsetsDirectional.symmetric(horizontal: side),
           child: const VelaStatusHeroCard(),
         ),
-      ],
-    );
-  }
-}
-
-/// The hero start button over its glow, so it reads as the screen's one
-/// action against the art.
-class _HeroPowerButton extends StatelessWidget {
-  const _HeroPowerButton({
-    required this.size,
-    required this.running,
-    required this.suspended,
-  });
-
-  final double size;
-  final bool running;
-  final bool suspended;
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = context.colorScheme.primary;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Container(
-          width: size * 1.3,
-          height: size * 1.3,
-          decoration: ShapeDecoration(
-            color: primary.withValues(alpha: running ? 0.16 : 0.08),
-            shape: AppShape.circle,
-            shadows: [
-              BoxShadow(
-                color: primary.withValues(alpha: running ? 0.45 : 0.25),
-                blurRadius: 36,
-                spreadRadius: 4,
-              ),
-            ],
-          ),
-        ),
-        BloomStartToggle(size: size, running: running, suspended: suspended),
       ],
     );
   }

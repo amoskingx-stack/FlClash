@@ -109,6 +109,13 @@ void main() {
   ScrollPosition positionOf(WidgetTester tester) =>
       tester.state<ScrollableState>(find.byType(Scrollable).first).position;
 
+  // The hero header stands taller than the cards below it, so the rows to
+  // add sit past the fold until the list is scrolled to its end.
+  Future<void> scrollToEnd(WidgetTester tester) async {
+    positionOf(tester).jumpTo(positionOf(tester).maxScrollExtent);
+    await tester.pump();
+  }
+
   testWidgets('edits the cards themselves, in order, above the ones to add', (
     tester,
   ) async {
@@ -342,6 +349,7 @@ void main() {
     expect(saved(), [DashboardWidget.currentOutbound]);
     expect(find.byType(NetworkSpeedCard), findsNothing);
 
+    await scrollToEnd(tester);
     await tester.tap(
       find.descendant(
         of: addRow('Network speed'),
@@ -369,7 +377,7 @@ void main() {
     final first = tester.widget<DashboardEditRow>(rows.at(0)).item;
     final second = tester.widget<DashboardEditRow>(rows.at(1)).item;
 
-    await tester.ensureVisible(rows.first);
+    await scrollToEnd(tester);
     final place = tester.getCenter(rowOf(first));
     await tester.tap(rowOf(first));
     await tester.pump(const Duration(milliseconds: 16));
@@ -385,7 +393,7 @@ void main() {
     await settle(tester);
 
     expect(rowOf(first), findsNothing);
-    await tester.ensureVisible(rowOf(second));
+    await scrollToEnd(tester);
     await tester.tap(rowOf(second));
     await tester.pump();
     expect(saved(), contains(second));
@@ -444,7 +452,7 @@ void main() {
     final first = tester.widget<DashboardEditRow>(rows.at(0)).item;
     final second = tester.widget<DashboardEditRow>(rows.at(1)).item;
 
-    await tester.ensureVisible(rows.first);
+    await scrollToEnd(tester);
     await tester.tap(rows.first);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byTooltip('Done'));
@@ -491,6 +499,7 @@ void main() {
         .widget<DashboardEditRow>(find.byType(DashboardEditRow).first)
         .item;
 
+    await scrollToEnd(tester);
     await tester.tap(find.byType(DashboardEditRow).first);
     await tester.pump();
     await tester.pump();
@@ -581,6 +590,7 @@ void main() {
       greaterThan(top(tester, find.text('Available to add'))),
     );
 
+    await scrollToEnd(tester);
     await tester.tap(addRow('Network speed'));
     await settle(tester);
 
@@ -665,6 +675,7 @@ void main() {
       DashboardWidget.memoryInfo,
     ]);
     await pumpEditor(tester);
+    await scrollToEnd(tester);
     final memory = tester.state(find.byType(MemoryInfo));
     final card = find.byType(MemoryInfo);
     final rise =
