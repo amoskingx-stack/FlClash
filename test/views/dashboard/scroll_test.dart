@@ -85,6 +85,15 @@ void main() {
         TickerMode.valuesOf(tester.element(card)).enabled;
     final first = find.byType(DashboardCard).first;
     final last = find.byType(DashboardCard).last;
+    // The hero header fills the first screen, so bring the first card
+    // into view before asking whether it ticks.
+    void showFirst() {
+      position.jumpTo(position.pixels + tester.getRect(first).top - 200);
+    }
+
+    showFirst();
+    await tester.pump();
+    await tester.pump();
     expect(ticking(first), isTrue);
     expect(ticking(last), isFalse);
 
@@ -101,7 +110,7 @@ void main() {
 
     container.read(runTimeProvider.notifier).value = 3723000;
     await tester.pump();
-    position.jumpTo(0);
+    showFirst();
     await tester.pump();
     await tester.pump();
     expect(ticking(first), isTrue);

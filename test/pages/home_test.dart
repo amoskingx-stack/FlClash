@@ -2349,7 +2349,15 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         await tester.tap(save);
-        await settle(tester, 24);
+        // The save chain crosses real file IO, so wait for the editor to
+        // close instead of counting a fixed number of frames.
+        for (
+          var i = 0;
+          i < 60 && find.byType(EditProfileView).evaluate().isNotEmpty;
+          i++
+        ) {
+          await settle(tester, 2);
+        }
         expect(calls, 2);
         expect(file.readAsStringSync(), first);
         expect(find.byType(EditProfileView), findsNothing);
