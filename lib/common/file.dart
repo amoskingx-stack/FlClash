@@ -71,7 +71,11 @@ extension FileSystemEntityExt on FileSystemEntity {
     if (!await exists()) {
       return;
     }
-    await delete(recursive: recursive);
+    try {
+      await delete(recursive: recursive);
+    } on PathNotFoundException {
+      // Another cleanup won the race; the file is gone either way.
+    }
   }
 }
 

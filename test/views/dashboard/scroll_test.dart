@@ -114,7 +114,12 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(ticking(first), isTrue);
-    expect(find.textContaining('01:02:03'), findsOneWidget);
+    // The hero status card shows the run time too; the card's own copy
+    // is the one this test is about.
+    expect(
+      find.descendant(of: first, matching: find.textContaining('01:02:03')),
+      findsOneWidget,
+    );
 
     await teardown(tester);
   });
