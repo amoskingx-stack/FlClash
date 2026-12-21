@@ -19,7 +19,6 @@ import 'slot_sheet.dart';
 import 'status_settings.dart';
 import 'style.dart';
 import 'widget_registry.dart';
-import 'widgets/current_outbound_toggle.dart';
 import 'widgets/vela_hero_background.dart';
 import 'widgets/vela_status_hero_card.dart';
 import 'widgets/widgets.dart';

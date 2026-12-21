@@ -20,6 +20,7 @@ import 'current_outbound_toggle.dart';
 /// action against the art.
 class VelaHeroPowerButton extends StatelessWidget {
   const VelaHeroPowerButton({
+    super.key,
     required this.size,
     required this.running,
     required this.suspended,
