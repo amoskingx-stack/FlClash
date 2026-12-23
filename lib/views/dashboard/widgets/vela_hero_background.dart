@@ -30,12 +30,22 @@ class VelaHeroBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
+        _HeroFallback(page: page),
         Image.asset(
           'assets/images/vela_hero.webp',
           fit: BoxFit.cover,
           alignment: Alignment.topCenter,
           cacheWidth: 1080,
-          errorBuilder: (_, _, _) => _HeroFallback(page: page),
+          frameBuilder: (_, child, frame, wasSynchronouslyLoaded) {
+            if (wasSynchronouslyLoaded) return child;
+            return AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOut,
+              child: child,
+            );
+          },
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
